@@ -1,0 +1,18 @@
+[package]
+name = "termblock"
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.85"
+license = "AGPL-3.0"
+description = "Clean-room block-style agentic terminal (learning project, modeled on warpdotdev/warp)"
+
+[lib]
+name = "termblock"
+path = "src/lib.rs"
+
+[[bin]]
+name = "termblock"
+path = "src/main.rs"
+
+[dependencies]
+# Day 1 纯标准库;portable-pty / ratatui / reqwest 等按路线图 D2 起逐步引入
