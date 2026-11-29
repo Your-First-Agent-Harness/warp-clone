@@ -127,9 +127,27 @@ impl ShellSession {
             next_id: 0,
         }
     }
+
+    /// Rebuilds a session after a restart. IDs are continued from the highest
+    /// persisted block, making subsequent writes deterministic.
+    pub fn from_blocks(blocks: Vec<Block>) -> Self {
+        let next_id = blocks
+            .iter()
+            .map(|block| block.id)
+            .max()
+            .and_then(|id| id.checked_add(1))
+            .unwrap_or(0);
+        Self { blocks, next_id }
+    }
+
     pub fn blocks(&self) -> &[Block] {
         &self.blocks
     }
+
+    pub fn next_block_id(&self) -> u64 {
+        self.next_id
+    }
+
     pub fn record_agent(&mut self, text: impl Into<String>, status: BlockStatus) {
         let id = self.next_id();
         self.blocks
