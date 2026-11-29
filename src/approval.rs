@@ -98,6 +98,12 @@ impl ApprovalLedger {
             evidence: evidence.into(),
         });
     }
+
+    pub fn annotate_last(&mut self, evidence: &str) {
+        if let Some(entry) = self.entries.last_mut() {
+            entry.evidence = evidence.into();
+        }
+    }
 }
 
 impl Approval {

@@ -1,6 +1,7 @@
 //! Deterministic command/session boundary built on the Block model.
 
 use crate::block::{Block, BlockKind, BlockStatus};
+use crate::fault::{classify_command_output, classify_shell_error};
 use crate::render::BlockList;
 use crate::search;
 use std::io::{self, Read};
@@ -201,8 +202,12 @@ impl ShellSession {
                 );
                 let output_id = self.next_id();
                 self.blocks.push(
-                    Block::new(output_id, BlockKind::Output, error.to_string())
-                        .finish(BlockStatus::Error),
+                    Block::new(
+                        output_id,
+                        BlockKind::Output,
+                        classify_shell_error(&error).to_string(),
+                    )
+                    .finish(BlockStatus::Error),
                 );
             }
         }
@@ -229,8 +234,8 @@ fn merge_output(output: &CommandOutput) -> String {
             output.stderr
         ),
     };
-    if output.timed_out {
-        text.push_str("\n[command timed out]");
+    if let Some(fault) = classify_command_output(output) {
+        text.push_str(&format!("\n[{fault}]"));
     }
     if output.stdout_truncated || output.stderr_truncated {
         text.push_str("\n[output truncated]");
@@ -295,7 +300,9 @@ mod tests {
         let mut runner = Fake(output(7, "out", "err\n"));
         let mut session = ShellSession::new();
         session.run_with(&mut runner, "fail").unwrap();
-        assert_eq!(session.blocks()[1].text, "out\nerr\n");
+        assert!(session.blocks()[1]
+            .text
+            .starts_with("out\nerr\n\n[nonzero exit (7): err\n]"));
     }
 
     #[cfg(unix)]

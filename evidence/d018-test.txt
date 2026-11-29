@@ -1,0 +1,14 @@
+# D018 fault handling verification evidence
+
+Commands run from `warp-clone/`:
+
+```text
+cargo test
+```
+
+Result: PASS — 35 unit tests, 1 integration test, 4 smoke tests, and doc-tests.
+Deterministic injection coverage:
+- API failure is classified as `FaultKind::ApiFailure` and transient failures retry.
+- Shell/PTY death (including timeout and runner I/O failure) is classified separately.
+- Nonzero exit is classified as `FaultKind::NonZeroExit` and is never retried.
+- Shell output records the typed nonzero-exit fault for replay/search evidence.
