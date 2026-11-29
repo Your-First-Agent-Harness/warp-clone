@@ -1,0 +1,14 @@
+D005 verification — 2026-11-29
+
+Command:
+  cargo test
+
+Result:
+  7 unit tests passed; 2 integration tests passed; 0 failed.
+  Persistence coverage includes deterministic append/replay ordering and invalid-line reporting.
+
+Command:
+  cargo clippy -- -D warnings
+
+Result:
+  passed with no warnings.
