@@ -14,3 +14,4 @@
 | B9 | 2026-11-29 | Ask/Plan/Agent 审批行为笔记 | src/approval.rs、logs/d10.md | 否 | 否 | y/e/n fail-closed 状态机独立设计 |
 | D012 | 2026-11-30 | shell 工具行为目标：超时、输出捕获/截断、退出码与 Agent Block 集成 | src/shell.rs、src/agent.rs、evidence/d012-* | 否 | 否 | 注入式 fake runner 与 Unix real runner；命令和结果统一进入 Block 流；离线验收 |
 | D013 | 2026-12-01 | edit 工具行为目标：cwd 边界、唯一替换、diff 预览 Block | src/edit.rs、evidence/d013-* | 否 | 否 | canonical cwd boundary；唯一匹配 fail-closed；确定性 unified diff；preview 不变更文件 |
+| D016 | 2026-12-02 | agent Block 流式 markdown、spinner、工具态行为目标 | src/render.rs、logs/d16.md、evidence/d016-* | 否 | 否 | 纯状态模型；markdown 增量保留原文；spinner 显式 tick；工具状态按名称稳定更新。 |

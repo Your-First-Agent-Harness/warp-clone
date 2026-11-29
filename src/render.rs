@@ -2,6 +2,155 @@
 
 use crate::block::{Block, BlockKind, BlockStatus};
 
+/// A deterministic, terminal-independent snapshot of a tool invocation in an agent Block.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ToolState {
+    Pending,
+    Running,
+    Success,
+    Error,
+}
+
+impl ToolState {
+    fn name(&self) -> &'static str {
+        match self {
+            Self::Pending => "pending",
+            Self::Running => "running",
+            Self::Success => "success",
+            Self::Error => "error",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ToolRenderState {
+    pub name: String,
+    pub state: ToolState,
+    pub detail: String,
+}
+
+/// Text model for an incrementally streamed markdown response.
+///
+/// The model intentionally keeps source text intact: a partial markdown token is
+/// valid state, and rendering never depends on terminal width or wall-clock time.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MarkdownTextModel {
+    source: String,
+}
+
+impl MarkdownTextModel {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn append(&mut self, delta: &str) {
+        self.source.push_str(delta);
+    }
+
+    pub fn set(&mut self, text: impl Into<String>) {
+        self.source = text.into();
+    }
+
+    pub fn source(&self) -> &str {
+        &self.source
+    }
+
+    /// Produces stable text rows. Markdown markers are kept so streaming and
+    /// completed output have the same representation.
+    pub fn render(&self) -> Vec<String> {
+        self.source.split('\n').map(str::to_owned).collect()
+    }
+}
+
+/// Mutable presentation state for one agent Block.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AgentBlockRenderState {
+    pub markdown: MarkdownTextModel,
+    pub status: BlockStatus,
+    pub streaming: bool,
+    spinner_tick: usize,
+    tools: Vec<ToolRenderState>,
+}
+
+impl AgentBlockRenderState {
+    pub fn new() -> Self {
+        Self {
+            markdown: MarkdownTextModel::new(),
+            status: BlockStatus::Running,
+            streaming: true,
+            spinner_tick: 0,
+            tools: Vec::new(),
+        }
+    }
+
+    pub fn push_markdown(&mut self, delta: &str) {
+        self.markdown.append(delta);
+    }
+
+    pub fn set_status(&mut self, status: BlockStatus) {
+        self.status = status;
+        self.streaming = status == BlockStatus::Running;
+    }
+
+    pub fn set_streaming(&mut self, streaming: bool) {
+        self.streaming = streaming;
+    }
+
+    /// Advances the spinner by one deterministic frame. No clock is consulted.
+    pub fn advance_spinner(&mut self) {
+        self.spinner_tick = self.spinner_tick.wrapping_add(1);
+    }
+
+    pub fn set_tool(
+        &mut self,
+        name: impl Into<String>,
+        state: ToolState,
+        detail: impl Into<String>,
+    ) {
+        let name = name.into();
+        if let Some(tool) = self.tools.iter_mut().find(|tool| tool.name == name) {
+            tool.state = state;
+            tool.detail = detail.into();
+        } else {
+            self.tools.push(ToolRenderState {
+                name,
+                state,
+                detail: detail.into(),
+            });
+        }
+    }
+
+    pub fn tools(&self) -> &[ToolRenderState] {
+        &self.tools
+    }
+
+    pub fn spinner(&self) -> &'static str {
+        ["|", "/", "-", "\\"][self.spinner_tick % 4]
+    }
+
+    /// Renders the state as deterministic text rows suitable for a TUI adapter.
+    pub fn render(&self) -> Vec<String> {
+        let mut rows = self.markdown.render();
+        if self.streaming {
+            rows.push(format!("{} streaming", self.spinner()));
+        }
+        rows.extend(self.tools.iter().map(|tool| {
+            if tool.detail.is_empty() {
+                format!("tool {} [{}]", tool.name, tool.state.name())
+            } else {
+                format!("tool {} [{}] {}", tool.name, tool.state.name(), tool.detail)
+            }
+        }));
+        rows
+    }
+}
+
+impl Default for AgentBlockRenderState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// State and formatting model for a scrollable list of Blocks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BlockList {
@@ -137,6 +286,42 @@ mod tests {
             text: text.into(),
             status: BlockStatus::Success,
         }
+    }
+
+    #[test]
+    fn streaming_markdown_spinner_and_tools_render_deterministically() {
+        let mut state = AgentBlockRenderState::new();
+        state.push_markdown("## Answer\npartial **mark");
+        state.set_tool("shell", ToolState::Running, "printf hi");
+        assert_eq!(
+            state.render(),
+            vec![
+                "## Answer",
+                "partial **mark",
+                "| streaming",
+                "tool shell [running] printf hi",
+            ]
+        );
+        state.advance_spinner();
+        state.push_markdown("down**");
+        state.set_tool("shell", ToolState::Success, "done");
+        state.set_status(BlockStatus::Success);
+        assert_eq!(
+            state.render(),
+            vec![
+                "## Answer",
+                "partial **markdown**",
+                "tool shell [success] done",
+            ]
+        );
+    }
+
+    #[test]
+    fn empty_markdown_still_has_one_stable_row() {
+        let mut state = AgentBlockRenderState::new();
+        assert_eq!(state.markdown.render(), vec![""]);
+        state.set_streaming(false);
+        assert_eq!(state.render(), vec![""]);
     }
 
     #[test]
