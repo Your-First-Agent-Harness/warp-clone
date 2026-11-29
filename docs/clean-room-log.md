@@ -4,6 +4,7 @@
 
 | 批次 | 日期 | 阅读的上游 pin 路径 | 产出模块 | 是否复制代码 | AI 提示是否含上游源码 | 备注 |
 |---|---|---|---|---|---|---|
+| D008 | 2026-12-04 | 路线图 D8 的配置与 BYO key 行为目标；统一 HARNESS_* 约定 | src/config.rs、config.toml/env 测试、脱敏 Debug | 否 | 否 | 文件配置 + 环境覆盖；API key Debug 脱敏；无网络验收 |
 | D007 | 2026-12-03 | 路线图 D7 的交互 shell checkpoint 与本仓库 Block/render 模型 | src/shell.rs、fake runner 测试、CLI 行式 shell | 否 | 否 | 一次性 shell runner；命令/输出 Block；不引入 PTY |
 | D006 | 2026-12-02 | 路线图 D6 的 Block 列表/选中/滚动行为目标与本仓库 Block 模型 | src/render.rs、确定性渲染测试 | 否 | 否 | 终端无关的纯文本视口模型；选择与滚动边界夹紧 |
 
