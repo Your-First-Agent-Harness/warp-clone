@@ -1,0 +1,10 @@
+D006 minimal rendering model verification
+
+$ cargo test
+10 unit tests + 3 integration tests passed; 0 failed.
+
+$ cargo fmt --all -- --check
+passed.
+
+$ cargo clippy --all-targets --all-features -- -D warnings
+passed.

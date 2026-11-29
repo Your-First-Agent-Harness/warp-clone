@@ -1,6 +1,7 @@
 //! Day 1 集成测试:验证 lib 目标可被外部测试箱访问(为后续 PTY/持久化测试铺路)。
 
 use termblock::block::{Block, BlockKind, BlockStatus};
+use termblock::render::BlockList;
 use termblock::shell_integration::{Osc133Parser, ShellEvent};
 
 #[test]
@@ -25,4 +26,27 @@ fn smoke_block_from_integration_crate() {
     assert_eq!(block.kind, BlockKind::Output);
     assert_eq!(block.status, BlockStatus::Success);
     assert_eq!(block.text, "pong");
+}
+
+#[test]
+fn smoke_render_selection_and_scroll() {
+    let blocks = (1..=3)
+        .map(|id| Block {
+            id,
+            kind: BlockKind::Output,
+            timestamp_ms: 1_700_000_000_000 + id as u128,
+            text: format!("line-{id}"),
+            status: BlockStatus::Success,
+        })
+        .collect();
+    let mut list = BlockList::new(blocks, 2);
+    list.move_selection(2);
+    assert_eq!(list.scroll_offset(), 1);
+    assert_eq!(
+        list.render(),
+        vec![
+            "  #2 output [success] line-2",
+            "> #3 output [success] line-3",
+        ]
+    );
 }
