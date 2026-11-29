@@ -12,6 +12,7 @@ pub mod edit;
 pub mod llm;
 pub mod persistence;
 pub mod render;
+pub mod search;
 pub mod session;
 pub mod shell;
 pub mod shell_integration;

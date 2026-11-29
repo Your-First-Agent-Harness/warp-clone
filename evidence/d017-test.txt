@@ -1,0 +1,5 @@
+# D017 verification evidence
+
+Command: `cargo test`
+
+Result: PASS — all unit and integration tests, including deterministic Block and command-history substring search.

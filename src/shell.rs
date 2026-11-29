@@ -2,6 +2,7 @@
 
 use crate::block::{Block, BlockKind, BlockStatus};
 use crate::render::BlockList;
+use crate::search;
 use std::io::{self, Read};
 use std::process::{Command, Stdio};
 use std::thread;
@@ -146,6 +147,16 @@ impl ShellSession {
 
     pub fn next_block_id(&self) -> u64 {
         self.next_id
+    }
+
+    /// Finds matching blocks in stable session order using literal substring matching.
+    pub fn search(&self, query: &str) -> Vec<&Block> {
+        search::search_blocks(&self.blocks, query)
+    }
+
+    /// Finds matching command blocks in stable session order.
+    pub fn search_command_history(&self, query: &str) -> Vec<&Block> {
+        search::search_command_history(&self.blocks, query)
     }
 
     pub fn record_agent(&mut self, text: impl Into<String>, status: BlockStatus) {
