@@ -20,3 +20,4 @@
 | D022 | 2026-12-05 | 路线图 D22 本地 release 产物与安装边界 | scripts/package-release.sh、docs/release-checklist.md、logs/d22.md、evidence/d022-* | 否 | 否 | cargo build --release；按本机 target 打包；全新临时目录解包并执行 --selftest；未复制上游代码。 |
 | D024 | 2026-11-30 | Warp、Ghostty、WezTerm、Wave、Zed 的公开可观察终端/agent 能力，用于 gap 分诊与 MVP cut scope | docs/gap-review-d024.md、logs/d24.md、evidence/d024-* | 否 | 否 | 仅记录行为目标、能力差距和取舍；冻结 macOS-only、mock-first MVP；未复制代码、内部协议或源码到提示。 |
 | D025 | 2026-12-06 | 路线图 D25 的 PTY 命令/输出 fixture 稳定性目标 | tests/pty_fixtures.rs、tests/fixtures/pty/*、logs/d25.md、evidence/d025-* | 否 | 否 | fixture 命令与输出、三次 suite 连跑、临时测试目录冲突硬化；本地 shell、无网络。 |
+| D026 | 2026-12-07 | 路线图 D26 的 CLI help/keybind/first-run 可观察行为目标 | src/cli.rs、src/main.rs、logs/d26.md、evidence/d026-* | 否 | 否 | 纯函数稳定文案；`/help`、`/keys`、`/quit` 和 Ctrl-D/Ctrl-L/Enter 引导；help/test/fmt/clippy 证据无主机数据。 |

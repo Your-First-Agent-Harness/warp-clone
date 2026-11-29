@@ -7,6 +7,7 @@
 pub mod agent;
 pub mod approval;
 pub mod block;
+pub mod cli;
 pub mod config;
 pub mod edit;
 pub mod fault;
