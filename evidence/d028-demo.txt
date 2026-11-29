@@ -1,0 +1,22 @@
+== D028 demo: selftest ==
+termblock selftest OK
+== D028 demo: help and approved shell command ==
+Welcome to termblock.
+Type a shell command and press Enter.
+Use /help for commands and /keys for keyboard shortcuts.
+Press Ctrl-D to exit.
+termblock> termblock commands
+  /help, ?    Show this help
+  /keys       Show keyboard shortcuts
+  /quit       Exit the shell
+
+keyboard shortcuts
+  Ctrl-D      Exit the shell
+  Ctrl-L      Clear the terminal view
+  Enter       Run the command
+
+first run
+  Type a shell command and press Enter. Use /help at any time.
+termblock> > #0 command [success] printf demo-d028
+  #1 output [success] demo-d028
+termblock> D028 demo rehearsal PASS
