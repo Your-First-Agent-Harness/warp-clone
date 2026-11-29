@@ -1,0 +1,13 @@
+termblock commands
+  /help, ?    Show this help
+  /keys       Show keyboard shortcuts
+  /quit       Exit the shell
+
+keyboard shortcuts
+  Ctrl-D      Exit the shell
+  Ctrl-L      Clear the terminal view
+  Enter       Run the command
+
+first run
+  Type a shell command and press Enter. Use /help at any time.
+

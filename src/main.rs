@@ -4,11 +4,13 @@
 //! `hello`(默认):打印一个文本版 hello Block,D6 起替换为 ratatui 渲染。
 
 use termblock::block::{Block, BlockKind, BlockStatus};
+use termblock::cli::{classify_input, first_run_guidance, help_text, CliCommand};
 use termblock::shell::ShellSession;
 
 fn main() {
     let arg = std::env::args().nth(1);
     match arg.as_deref() {
+        Some("--help") | Some("-h") => println!("{}", help_text()),
         Some("--selftest") => {
             let block = Block::new(0, BlockKind::Agent, "selftest").finish(BlockStatus::Success);
             assert_eq!(block.status, BlockStatus::Success);
@@ -20,7 +22,7 @@ fn main() {
 
 fn run_shell() {
     let mut session = ShellSession::new();
-    println!("termblock shell (enter commands; Ctrl-D to exit)");
+    print!("{}", first_run_guidance());
     let stdin = std::io::stdin();
     loop {
         print!("termblock> ");
@@ -33,6 +35,14 @@ fn run_shell() {
         let command = command.trim_end();
         if command.is_empty() {
             continue;
+        }
+        match classify_input(command) {
+            CliCommand::Help => {
+                print!("{}", help_text());
+                continue;
+            }
+            CliCommand::Quit => break,
+            CliCommand::Continue => {}
         }
         if let Err(error) = session.run(command) {
             eprintln!("shell error: {error}");
