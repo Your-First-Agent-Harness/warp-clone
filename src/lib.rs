@@ -7,4 +7,5 @@
 pub mod block;
 pub mod persistence;
 pub mod render;
+pub mod shell;
 pub mod shell_integration;

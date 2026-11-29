@@ -1,0 +1,17 @@
+# D007 verification evidence
+
+Commands run from `warp-clone/`:
+
+```text
+cargo fmt --all
+cargo test
+12 unit tests + 3 integration tests passed
+cargo clippy --all-targets --all-features -- -D warnings
+Finished without warnings
+printf 'printf hello\n' | cargo run --quiet
+termblock shell ...
+> #0 command [success] printf hello
+  #1 output [success] hello
+```
+
+The interactive checkpoint uses a deterministic fake `CommandRunner` in tests and a lightweight platform shell subprocess in production; no PTY dependency was added.
