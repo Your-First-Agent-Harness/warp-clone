@@ -8,6 +8,7 @@ pub mod agent;
 pub mod approval;
 pub mod block;
 pub mod config;
+pub mod edit;
 pub mod llm;
 pub mod persistence;
 pub mod render;
