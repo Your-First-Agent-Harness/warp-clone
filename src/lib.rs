@@ -6,6 +6,7 @@
 
 pub mod block;
 pub mod config;
+pub mod llm;
 pub mod persistence;
 pub mod render;
 pub mod shell;
