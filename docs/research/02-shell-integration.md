@@ -1,29 +1,21 @@
 # 研究笔记 02 - Shell integration 与命令划界
 
-> 状态:占位骨架(D0 建立),内容在路线图对应工作日填写。
-> 填写规则见 shared/templates/research-note-template.md 与 shared/conventions.md(净室规则)。
+> 状态：已定稿（D023）。
 
-## 元信息
-- 上游仓库 / 许可 / pin:见本项目 THIRD_PARTY_NOTICES.md
-- 对应上游路径(待逐条核验):
+## 结论
 
-- 阅读人 / 日期 / 净室批次号:
+termblock 将 shell integration 视为事件协议而非 shell 专属实现：输入是可能被拆分的终端字节流，输出是 `PromptStart`、`CommandStart`、`Output`、`CommandEnd` 等领域事件。OSC 133 的 A/B/C/D 标记用于稳定划界；BEL 和 ST 终止形式都必须支持，未完成序列在下一 chunk 继续解析。
 
-## 1. 模块地图
-| 文件/目录 | 一句话职责 | 邻居模块 |
-|---|---|---|
+## 本项目实现
 
-## 2. 关键抽象
+- `src/shell_integration.rs`：增量 parser、payload 提取、finish flush、fixture 测试。
+- `src/shell.rs`：将事件映射到 Command/Output Block；没有标记时使用保守行启发式。
+- `src/block.rs`：保存状态、文本和顺序，供 persistence/render/search 共用。
 
-## 3. 数据流
+## 边界与裁剪
 
-## 4. 错误与边界
+不复制任何上游 shell hook 或解析代码；不承诺覆盖所有私有序列。缺失 integration 时宁可保留普通输出，也不把任意输出误标为命令。后续如增加 bash/zsh/fish 安装器，应单独设计可撤销的用户配置变更。
 
-## 5. 裁剪决策(对接本项目 MVP)
-| 上游能力 | 保留/砍/替代 | 理由 | 替代设计 |
-|---|---|---|---|
+## 证据
 
-## 6. 阅读清单
-- [ ] (待填,带预估时长)
-
-## 7. 开放问题
+`tests/fixtures/osc133-basic.txt`、shell integration 单测和 `evidence/d023-test.txt` 是当前可复核证据。
