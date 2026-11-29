@@ -1,0 +1,77 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/deps/termblock-c40662c0885b9dfc)
+
+running 41 tests
+test agent::tests::edit_then_approve_is_two_deterministic_round_steps ... ok
+test approval::tests::deny_and_invalid_are_fail_closed ... ok
+test agent::tests::scripted_rounds_execute_only_approved_commands_and_record_agents ... ok
+test approval::tests::ask_mode_supports_edit_then_approve ... ok
+test approval::tests::plan_numbers_steps_and_requires_explicit_gate ... ok
+test block::tests::block_kinds_are_distinct ... ok
+test block::tests::block_lifecycle ... ok
+test agent::tests::plan_is_rendered_and_gated_before_batch_execution ... ok
+test config::tests::debug_never_contains_secret ... ok
+test fault::tests::deterministic_faults_are_distinct_and_only_transient_faults_retry ... ok
+test fault::tests::nonzero_injection_is_not_retried ... ok
+test fault::tests::retry_injection_succeeds_after_one_transient_failure ... ok
+test llm::tests::mock_streams_in_order_and_records_request ... ok
+test llm::tests::parses_json_fence_and_plain_response ... ok
+test platform::tests::login_shell_and_path_are_taken_from_explicit_environment ... ok
+test platform::tests::normalizes_path_deterministically_and_drops_current_directory ... ok
+test platform::tests::portable_timeout_is_forced_kill ... ok
+test render::tests::empty_markdown_still_has_one_stable_row ... ok
+test config::tests::file_values_load_and_environment_wins ... ok
+test render::tests::formatting_is_deterministic_and_escapes_newlines ... ok
+test edit::tests::applies_unique_replacement_and_returns_preview_block ... ok
+test render::tests::scrolling_is_clamped_and_render_order_is_stable ... ok
+test edit::tests::rejects_non_unique_and_outside_paths_without_mutation ... ok
+test render::tests::selection_clamps_and_keeps_selected_row_visible ... ok
+test render::tests::streaming_markdown_spinner_and_tools_render_deterministically ... ok
+test persistence::tests::replay_reports_bad_line_number ... ok
+test edit::tests::preview_is_non_mutating_and_deterministic ... ok
+test search::tests::block_search_is_literal_ordered_and_includes_empty_query ... ok
+test search::tests::command_history_excludes_output_and_agent_text ... ok
+test security::tests::redacts_values_and_common_assignments ... ok
+test security::tests::rejects_injection_operators ... ok
+test shell::tests::fake_runner_is_deterministic ... ok
+test shell::tests::records_command_and_output_blocks_in_order ... ok
+test shell::tests::timeout_and_truncation_are_visible_in_agent_block_stream ... ok
+test shell_integration::tests::heuristic_is_conservative ... ok
+test shell_integration::tests::parses_bel_markers_and_payload ... ok
+test shell_integration::tests::supports_split_st_terminated_marker ... ok
+test security::tests::confines_traversal_and_allows_child ... ok
+test persistence::tests::append_and_replay_preserves_order_and_values ... ok
+test session::tests::restart_resume_restores_blocks_and_continues_ids ... ok
+test shell::tests::real_runner_captures_stdout_and_exit_status ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/main.rs (target/debug/deps/termblock-5909d98f7612b0b0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/search.rs (target/debug/deps/search-6820e8211adbfd64)
+
+running 1 test
+test session_api_and_jsonl_search_are_deterministic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/smoke.rs (target/debug/deps/smoke-3b3b55523d9bf887)
+
+running 4 tests
+test smoke_block_from_integration_crate ... ok
+test smoke_render_selection_and_scroll ... ok
+test smoke_offline_nl_command_stream ... ok
+test smoke_osc133_fixture ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests termblock
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
