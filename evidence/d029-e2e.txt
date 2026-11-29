@@ -1,0 +1,10 @@
+
+running 1 test
+D029 task: NL -> approval -> edit/diff -> test -> commit
+D029 ledger entries: 5 approved
+D029 block log replay: 15 blocks
+D029 git worktree: clean
+test nl_approval_edit_diff_test_commit_is_replayable ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
