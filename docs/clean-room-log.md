@@ -15,10 +15,11 @@
 | D012 | 2026-11-30 | shell 工具行为目标：超时、输出捕获/截断、退出码与 Agent Block 集成 | src/shell.rs、src/agent.rs、evidence/d012-* | 否 | 否 | 注入式 fake runner 与 Unix real runner；命令和结果统一进入 Block 流；离线验收 |
 | D013 | 2026-12-01 | edit 工具行为目标：cwd 边界、唯一替换、diff 预览 Block | src/edit.rs、evidence/d013-* | 否 | 否 | canonical cwd boundary；唯一匹配 fail-closed；确定性 unified diff；preview 不变更文件 |
 | D016 | 2026-12-02 | agent Block 流式 markdown、spinner、工具态行为目标 | src/render.rs、logs/d16.md、evidence/d016-* | 否 | 否 | 纯状态模型；markdown 增量保留原文；spinner 显式 tick；工具状态按名称稳定更新。 |
-| D017 | 2026-12-03 | Block 与命令历史的字面子串搜索行为目标 | src/search.rs、src/shell.rs、logs/d17.md、evidence/d017-* | 否 | 否 | 结果按 JSONL/session 顺序；大小写敏感；命令历史仅匹配 Command Block；API 与日志搜索一致。 |
-| D021 | 2026-12-04 | 路线图 D21 虚拟滚动与输出上限行为目标 | src/render.rs、src/shell.rs、logs/d21.md、evidence/d021-* | 否 | 否 | 借用 Block 切片避免全量 clone；视口硬上限 256 行；100k Block 确定性测试。 |
+| D017 | 2026-12-03 | Block 与命令历史的字面子串搜索行为目标 | src/search.rs、src/shell.rs、evidence/d017-* | 否 | 否 | 结果按 JSONL/session 顺序；大小写敏感；命令历史仅匹配 Command Block；API 与日志搜索一致。 |
+| D021 | 2026-12-04 | 路线图 D21 虚拟滚动与输出上限行为目标 | src/render.rs、src/shell.rs、evidence/d021-* | 否 | 否 | 借用 Block 切片避免全量 clone；视口硬上限 256 行；100k Block 确定性测试。 |
 | D022 | 2026-12-05 | 路线图 D22 本地 release 产物与安装边界 | scripts/package-release.sh、docs/release-checklist.md、logs/d22.md、evidence/d022-* | 否 | 否 | cargo build --release；按本机 target 打包；全新临时目录解包并执行 --selftest；未复制上游代码。 |
 | D024 | 2026-11-30 | Warp、Ghostty、WezTerm、Wave、Zed 的公开可观察终端/agent 能力，用于 gap 分诊与 MVP cut scope | docs/gap-review-d024.md、logs/d24.md、evidence/d024-* | 否 | 否 | 仅记录行为目标、能力差距和取舍；冻结 macOS-only、mock-first MVP；未复制代码、内部协议或源码到提示。 |
 | D025 | 2026-12-06 | 路线图 D25 的 PTY 命令/输出 fixture 稳定性目标 | tests/pty_fixtures.rs、tests/fixtures/pty/*、logs/d25.md、evidence/d025-* | 否 | 否 | fixture 命令与输出、三次 suite 连跑、临时测试目录冲突硬化；本地 shell、无网络。 |
 | D026 | 2026-12-07 | 路线图 D26 的 CLI help/keybind/first-run 可观察行为目标 | src/cli.rs、src/main.rs、logs/d26.md、evidence/d026-* | 否 | 否 | 纯函数稳定文案；`/help`、`/keys`、`/quit` 和 Ctrl-D/Ctrl-L/Enter 引导；help/test/fmt/clippy 证据无主机数据。 |
 | D028 | 2026-12-08 | 路线图 D28 的文档、demo 彩排与 Rust clippy 门禁；不新增上游研究 | scripts/d028-demo.sh、docs/d028-*.md、logs/d28.md、evidence/d028-* | 否 | 否 | 本地离线 selftest/help/shell 彩排；cargo test、fmt、clippy 全部通过；未复制代码。 |
+| D030 | 2026-12-09 | 本轮仅复核既有行为目标、项目脚本和本地 release 门禁；无新增上游源码阅读 | docs/d030-*.md、logs/d30.md、evidence/d030-* | 否 | 否 | final release：test/fmt/clippy、fresh extraction 和 selftest 全部通过；未执行 tag/push/merge。 |

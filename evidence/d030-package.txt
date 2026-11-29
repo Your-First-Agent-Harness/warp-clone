@@ -1,0 +1,12 @@
+   Compiling termblock v0.0.1 (/Users/stark/Desktop/新兴科创产业园 OPC/Agent-Harness/warp-clone)
+    Finished `release` profile [optimized] target(s) in 1.08s
+release archive: /Users/stark/Desktop/新兴科创产业园 OPC/Agent-Harness/warp-clone/dist/termblock-0.0.1-aarch64-apple-darwin.tar.gz
+sha256: cf84fc40bf9bfa42e088d4e079f7c82a5ee024242ab155440d6f3d5bcb1d6e41
+local execution: termblock selftest OK
+
+extraction directory: /var/folders/0w/wvq76g_x4y9fx240ktqjbgzr0000gn/T/tmp.ydUBbSiG0P
+/var/folders/0w/wvq76g_x4y9fx240ktqjbgzr0000gn/T/tmp.ydUBbSiG0P/termblock-0.0.1-aarch64-apple-darwin/LICENSE
+/var/folders/0w/wvq76g_x4y9fx240ktqjbgzr0000gn/T/tmp.ydUBbSiG0P/termblock-0.0.1-aarch64-apple-darwin/README.md
+/var/folders/0w/wvq76g_x4y9fx240ktqjbgzr0000gn/T/tmp.ydUBbSiG0P/termblock-0.0.1-aarch64-apple-darwin/THIRD_PARTY_NOTICES.md
+/var/folders/0w/wvq76g_x4y9fx240ktqjbgzr0000gn/T/tmp.ydUBbSiG0P/termblock-0.0.1-aarch64-apple-darwin/termblock
+termblock selftest OK
