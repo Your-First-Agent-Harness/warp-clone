@@ -1,0 +1,16 @@
+# D019 security hardening verification evidence
+
+Commands run from `warp-clone/`:
+
+```text
+cargo fmt
+cargo test
+cargo clippy --all-targets --all-features -- -D warnings
+```
+
+Result: PASS — 38 unit tests, 1 integration test, 4 smoke tests, and doc-tests.
+Coverage:
+- Shell control operators, command substitution, redirects, pipes, and newlines are rejected.
+- Paths are canonicalized and confined to the approved root, including traversal protection.
+- Explicit secrets and common API key/token/password/secret assignments are redacted from output.
+- Redaction and boundary behavior are covered by deterministic unit tests.
