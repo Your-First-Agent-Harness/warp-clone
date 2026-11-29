@@ -15,4 +15,5 @@ name = "termblock"
 path = "src/main.rs"
 
 [dependencies]
-# Day 1 纯标准库;portable-pty / ratatui / reqwest 等按路线图 D2 起逐步引入
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

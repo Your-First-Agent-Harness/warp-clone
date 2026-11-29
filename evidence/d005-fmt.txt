@@ -1,0 +1,7 @@
+D005 formatting verification — 2026-11-29
+
+Command:
+  cargo fmt -- --check
+
+Result:
+  passed.
