@@ -226,7 +226,7 @@ impl ShellSession {
         Ok(())
     }
     pub fn render(&self, viewport_height: usize) -> Vec<String> {
-        BlockList::new(self.blocks.clone(), viewport_height).render()
+        BlockList::from_slice(self.blocks.as_slice(), viewport_height).render()
     }
     fn next_id(&mut self) -> u64 {
         let id = self.next_id;

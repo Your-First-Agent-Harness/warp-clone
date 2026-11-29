@@ -1,6 +1,11 @@
 //! Deterministic, terminal-independent Block list presentation state.
 
 use crate::block::{Block, BlockKind, BlockStatus};
+use std::borrow::Cow;
+
+/// Hard upper bound for one rendered viewport. Rendering remains virtualized even
+/// when a caller accidentally supplies an unbounded terminal height.
+pub const MAX_VIEWPORT_ROWS: usize = 256;
 
 /// A deterministic, terminal-independent snapshot of a tool invocation in an agent Block.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -153,20 +158,30 @@ impl Default for AgentBlockRenderState {
 
 /// State and formatting model for a scrollable list of Blocks.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BlockList {
-    blocks: Vec<Block>,
+pub struct BlockList<'a> {
+    blocks: Cow<'a, [Block]>,
     selected: usize,
     scroll_offset: usize,
     viewport_height: usize,
 }
 
-impl BlockList {
+impl<'a> BlockList<'a> {
+    /// Builds a virtualized list from owned Blocks.
     pub fn new(blocks: Vec<Block>, viewport_height: usize) -> Self {
+        Self::from_cow(Cow::Owned(blocks), viewport_height)
+    }
+
+    /// Builds a virtualized list without copying a session's entire Block store.
+    pub fn from_slice(blocks: &'a [Block], viewport_height: usize) -> Self {
+        Self::from_cow(Cow::Borrowed(blocks), viewport_height)
+    }
+
+    fn from_cow(blocks: Cow<'a, [Block]>, viewport_height: usize) -> Self {
         Self {
             blocks,
             selected: 0,
             scroll_offset: 0,
-            viewport_height,
+            viewport_height: viewport_height.min(MAX_VIEWPORT_ROWS),
         }
     }
 
@@ -357,5 +372,21 @@ mod tests {
         list.scroll_by(-99);
         assert_eq!(list.scroll_offset(), 0);
         assert_eq!(list.render()[0], "> #1 output [success] x");
+    }
+
+    #[test]
+    fn hundred_thousand_blocks_render_only_the_capped_viewport() {
+        let blocks: Vec<_> = (0..100_000).map(|id| block(id, "stable output")).collect();
+        let mut list = BlockList::from_slice(blocks.as_slice(), usize::MAX);
+        assert_eq!(list.blocks().len(), 100_000);
+        assert_eq!(list.render().len(), MAX_VIEWPORT_ROWS);
+        list.set_selected(99_999);
+        let rows = list.render();
+        assert_eq!(rows.len(), MAX_VIEWPORT_ROWS);
+        assert_eq!(rows[0], "  #99744 output [success] stable output");
+        assert_eq!(
+            rows[MAX_VIEWPORT_ROWS - 1],
+            "> #99999 output [success] stable output"
+        );
     }
 }
