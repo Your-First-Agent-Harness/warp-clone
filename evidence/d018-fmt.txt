@@ -1,0 +1,5 @@
+# D018 formatting verification evidence
+
+Command: `cargo fmt --all`
+
+Result: PASS.

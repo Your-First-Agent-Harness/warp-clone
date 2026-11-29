@@ -4,6 +4,7 @@
 //! HTTP adapter later, while tests use [`MockStreamingTransport`] and never
 //! need a network or API key.
 
+use crate::fault::{retry, Fault};
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -88,7 +89,20 @@ impl<T: StreamingTransport> StreamingClient<T> {
         }
     }
 
-    pub fn complete<F>(&mut self, prompt: &str, mut on_chunk: F) -> Result<String, LlmError>
+    pub fn complete<F>(&mut self, prompt: &str, on_chunk: F) -> Result<String, LlmError>
+    where
+        F: FnMut(&str),
+    {
+        self.complete_with_retry(prompt, 1, on_chunk)
+    }
+
+    /// Retries transient API transport failures without retrying malformed responses.
+    pub fn complete_with_retry<F>(
+        &mut self,
+        prompt: &str,
+        max_attempts: usize,
+        mut on_chunk: F,
+    ) -> Result<String, LlmError>
     where
         F: FnMut(&str),
     {
@@ -97,7 +111,12 @@ impl<T: StreamingTransport> StreamingClient<T> {
             system: "Return one shell command and no commentary.".into(),
             user: prompt.into(),
         };
-        let chunks = self.transport.stream(&request)?;
+        let result = retry(max_attempts, || {
+            self.transport
+                .stream(&request)
+                .map_err(|error| Fault::ApiFailure(error.to_string()))
+        });
+        let chunks = result.map_err(|fault| LlmError::Transport(fault.to_string()))?;
         let mut response = String::new();
         for chunk in chunks {
             on_chunk(&chunk);

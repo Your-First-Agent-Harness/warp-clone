@@ -99,6 +99,18 @@ impl AgentLoop {
                 self.session
                     .run_with(runner, &approval.command)
                     .map_err(AgentError::Runner)?;
+                self.ledger.annotate_last(
+                    if self
+                        .session
+                        .blocks()
+                        .last()
+                        .is_some_and(|block| block.status == BlockStatus::Success)
+                    {
+                        "ask approval; execution succeeded"
+                    } else {
+                        "ask approval; execution fault recorded in output block"
+                    },
+                );
             } else {
                 self.session.record_agent(
                     format!("round {round}: denied {}", approval.command),
@@ -140,6 +152,18 @@ impl AgentLoop {
             self.session
                 .run_with(runner, &step.command)
                 .map_err(AgentError::Runner)?;
+            self.ledger.annotate_last(
+                if self
+                    .session
+                    .blocks()
+                    .last()
+                    .is_some_and(|block| block.status == BlockStatus::Success)
+                {
+                    "plan batch gate; execution succeeded"
+                } else {
+                    "plan batch gate; execution fault recorded in output block"
+                },
+            );
         }
         Ok(())
     }

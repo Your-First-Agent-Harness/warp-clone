@@ -1,0 +1,5 @@
+# D018 clippy verification evidence
+
+Command: `cargo clippy -- -D warnings`
+
+Result: PASS — no warnings.
