@@ -4,6 +4,7 @@ use crate::block::{Block, BlockKind, BlockStatus};
 use crate::fault::{classify_command_output, classify_shell_error};
 use crate::render::BlockList;
 use crate::search;
+use crate::security::{invalid_command_error, redact_standard_secrets, validate_command};
 use std::io::{self, Read};
 use std::process::{Command, Stdio};
 use std::thread;
@@ -181,6 +182,7 @@ impl ShellSession {
         command: &str,
         options: ShellOptions,
     ) -> io::Result<()> {
+        validate_command(command).map_err(invalid_command_error)?;
         let command_id = self.next_id();
         match runner.run_with_options(command, options) {
             Ok(output) => {
@@ -193,7 +195,12 @@ impl ShellSession {
                     .push(Block::new(command_id, BlockKind::Command, command).finish(status));
                 let output_id = self.next_id();
                 self.blocks.push(
-                    Block::new(output_id, BlockKind::Output, merge_output(&output)).finish(status),
+                    Block::new(
+                        output_id,
+                        BlockKind::Output,
+                        redact_standard_secrets(&merge_output(&output)),
+                    )
+                    .finish(status),
                 );
             }
             Err(error) => {
