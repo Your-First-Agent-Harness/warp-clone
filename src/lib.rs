@@ -5,3 +5,4 @@
 //! 后续模块按路线图生长:pty(D2)、shell integration(D4)、persistence(D5)、ai(D9)。
 
 pub mod block;
+pub mod shell_integration;
