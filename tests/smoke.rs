@@ -1,6 +1,9 @@
 //! Day 1 集成测试:验证 lib 目标可被外部测试箱访问(为后续 PTY/持久化测试铺路)。
 
 use termblock::block::{Block, BlockKind, BlockStatus};
+use termblock::llm::{
+    parse_command_response, CommandPrompt, MockStreamingTransport, StreamingClient,
+};
 use termblock::render::BlockList;
 use termblock::shell_integration::{Osc133Parser, ShellEvent};
 
@@ -26,6 +29,15 @@ fn smoke_block_from_integration_crate() {
     assert_eq!(block.kind, BlockKind::Output);
     assert_eq!(block.status, BlockStatus::Success);
     assert_eq!(block.text, "pong");
+}
+
+#[test]
+fn smoke_offline_nl_command_stream() {
+    let transport = MockStreamingTransport::new([r#"{"command":"ls -la"}"#]);
+    let mut client = StreamingClient::new("mock", transport);
+    let prompt = CommandPrompt::build("list files");
+    let response = client.complete(&prompt, |_| {}).unwrap();
+    assert_eq!(parse_command_response(&response).unwrap().command, "ls -la");
 }
 
 #[test]

@@ -1,0 +1,13 @@
+# D009 verification evidence
+
+Commands run from `warp-clone/`:
+
+```text
+cargo fmt --all -- --check
+cargo test
+cargo clippy --all-targets --all-features -- -D warnings
+```
+
+Coverage: deterministic offline streaming chunks, request capture, transport failure,
+NL prompt construction, JSON/fenced/plain command parsing and multiline rejection.
+No network or real API key used.
