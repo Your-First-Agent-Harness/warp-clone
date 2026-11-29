@@ -1,0 +1,5 @@
+# D017 formatting evidence
+
+Command: `cargo fmt --all`
+
+Result: PASS.
