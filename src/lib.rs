@@ -12,6 +12,7 @@ pub mod edit;
 pub mod fault;
 pub mod llm;
 pub mod persistence;
+pub mod platform;
 pub mod render;
 pub mod search;
 pub mod security;

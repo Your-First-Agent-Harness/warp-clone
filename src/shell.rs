@@ -2,6 +2,7 @@
 
 use crate::block::{Block, BlockKind, BlockStatus};
 use crate::fault::{classify_command_output, classify_shell_error};
+use crate::platform::{ShellEnvironment, TerminationPolicy};
 use crate::render::BlockList;
 use crate::search;
 use crate::security::{invalid_command_error, redact_standard_secrets, validate_command};
@@ -62,15 +63,18 @@ impl CommandRunner for ProcessRunner {
         command: &str,
         options: ShellOptions,
     ) -> io::Result<CommandOutput> {
+        let environment = ShellEnvironment::current();
         #[cfg(windows)]
-        let mut child = Command::new("cmd")
+        let mut child = Command::new(&environment.shell)
             .args(["/C", command])
+            .env("PATH", &environment.path)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()?;
         #[cfg(not(windows))]
-        let mut child = Command::new("sh")
-            .args(["-c", command])
+        let mut child = Command::new(&environment.shell)
+            .args(environment.command_args(command))
+            .env("PATH", &environment.path)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()?;
@@ -87,6 +91,7 @@ impl CommandRunner for ProcessRunner {
             }
             if Instant::now() >= deadline {
                 timed_out = true;
+                let _termination = TerminationPolicy::timeout();
                 child.kill()?;
                 break child.wait()?.code().unwrap_or(1);
             }
