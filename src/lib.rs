@@ -4,6 +4,7 @@
 //! 独立净室实现:只学习行为与接口,不复制上游代码。
 //! 后续模块按路线图生长:pty(D2)、shell integration(D4)、persistence(D5)、ai(D9)。
 
+pub mod agent;
 pub mod approval;
 pub mod block;
 pub mod config;

@@ -53,6 +53,13 @@ impl ShellSession {
         &self.blocks
     }
 
+    /// Records an agent round in the same durable block stream as shell output.
+    pub fn record_agent(&mut self, text: impl Into<String>, status: BlockStatus) {
+        let id = self.next_id();
+        self.blocks
+            .push(Block::new(id, BlockKind::Agent, text).finish(status));
+    }
+
     pub fn run(&mut self, command: &str) -> io::Result<()> {
         let mut runner = ProcessRunner;
         self.run_with(&mut runner, command)
