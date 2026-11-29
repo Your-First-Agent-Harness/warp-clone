@@ -1,0 +1,3 @@
+cargo fmt --all
+
+finished successfully (no formatting changes required after formatting)
