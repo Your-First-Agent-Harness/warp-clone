@@ -4,6 +4,7 @@
 
 | 批次 | 日期 | 阅读的上游 pin 路径 | 产出模块 | 是否复制代码 | AI 提示是否含上游源码 | 备注 |
 |---|---|---|---|---|---|---|
+| D007 | 2026-12-03 | 路线图 D7 的交互 shell checkpoint 与本仓库 Block/render 模型 | src/shell.rs、fake runner 测试、CLI 行式 shell | 否 | 否 | 一次性 shell runner；命令/输出 Block；不引入 PTY |
 | D006 | 2026-12-02 | 路线图 D6 的 Block 列表/选中/滚动行为目标与本仓库 Block 模型 | src/render.rs、确定性渲染测试 | 否 | 否 | 终端无关的纯文本视口模型；选择与滚动边界夹紧 |
 
 | D005 | 2026-11-29 | 路线图 D5 的 JSONL append/replay 行为目标与本仓库 Block 模型 | src/persistence.rs、serde derives、确定性 JSONL 测试 | 否 | 否 | 每行一个 Block；追加 flush；损坏记录按行号报错 |
