@@ -3,12 +3,12 @@
 规则见 shared/conventions.md §1。上游为 AGPL-3.0,净室要求最严格:只记录行为与接口,不复制代码。
 
 | 批次 | 日期 | 阅读的上游 pin 路径 | 产出模块 | 是否复制代码 | AI 提示是否含上游源码 | 备注 |
-| D009 | 2026-12-05 | 路线图 D9 的 LLM 流式与 NL→命令行为目标；统一 chat/SSE mock-first 约定 | src/llm.rs、离线 mock、prompt/response parser | 否 | 否 | 注入式 transport；chunk 顺序、错误与多行响应测试；零网络 |
 |---|---|---|---|---|---|---|
+| D009 | 2026-12-05 | 路线图 D9 的 LLM 流式与 NL→命令行为目标；统一 chat/SSE mock-first 约定 | src/llm.rs、离线 mock、prompt/response parser | 否 | 否 | 注入式 transport；chunk 顺序、错误与多行响应测试；零网络 |
 | D008 | 2026-12-04 | 路线图 D8 的配置与 BYO key 行为目标；统一 HARNESS_* 约定 | src/config.rs、config.toml/env 测试、脱敏 Debug | 否 | 否 | 文件配置 + 环境覆盖；API key Debug 脱敏；无网络验收 |
 | D007 | 2026-12-03 | 路线图 D7 的交互 shell checkpoint 与本仓库 Block/render 模型 | src/shell.rs、fake runner 测试、CLI 行式 shell | 否 | 否 | 一次性 shell runner；命令/输出 Block；不引入 PTY |
 | D006 | 2026-12-02 | 路线图 D6 的 Block 列表/选中/滚动行为目标与本仓库 Block 模型 | src/render.rs、确定性渲染测试 | 否 | 否 | 终端无关的纯文本视口模型；选择与滚动边界夹紧 |
-
 | D005 | 2026-11-29 | 路线图 D5 的 JSONL append/replay 行为目标与本仓库 Block 模型 | src/persistence.rs、serde derives、确定性 JSONL 测试 | 否 | 否 | 每行一个 Block；追加 flush；损坏记录按行号报错 |
 | D004 | 2026-12-01 | 本仓库 shell integration 研究笔记与公开 OSC 133 行为定义 | src/shell_integration.rs、OSC 133 fixture 测试 | 否 | 否 | 流式 OSC 133 A/B/C/D 解析与保守行启发式回退 |
-| B0 | 2026-11-28 | 仅仓库树、LICENSE 与 README(warpdotdev/warp@v0.2026.06.03) | ADR-000、docs/research/00-overview.md | 否 | 否 | D0 许可核验,确认 AGPL-3.0 + warpui MIT 双许可 |
+| B0 | 2026-11-28 | 仅仓库树、LICENSE 与 README | ADR-000、docs/research/00-overview.md | 否 | 否 | D0 许可核验,确认 AGPL-3.0 + warpui MIT 双许可 |
+| B9 | 2026-11-29 | Ask/Plan/Agent 审批行为笔记 | src/approval.rs、logs/d10.md | 否 | 否 | y/e/n fail-closed 状态机独立设计 |
