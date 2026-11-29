@@ -17,3 +17,4 @@
 | D016 | 2026-12-02 | agent Block 流式 markdown、spinner、工具态行为目标 | src/render.rs、logs/d16.md、evidence/d016-* | 否 | 否 | 纯状态模型；markdown 增量保留原文；spinner 显式 tick；工具状态按名称稳定更新。 |
 | D017 | 2026-12-03 | Block 与命令历史的字面子串搜索行为目标 | src/search.rs、src/shell.rs、logs/d17.md、evidence/d017-* | 否 | 否 | 结果按 JSONL/session 顺序；大小写敏感；命令历史仅匹配 Command Block；API 与日志搜索一致。 |
 | D021 | 2026-12-04 | 路线图 D21 虚拟滚动与输出上限行为目标 | src/render.rs、src/shell.rs、logs/d21.md、evidence/d021-* | 否 | 否 | 借用 Block 切片避免全量 clone；视口硬上限 256 行；100k Block 确定性测试。 |
+| D022 | 2026-12-05 | 路线图 D22 本地 release 产物与安装边界 | scripts/package-release.sh、docs/release-checklist.md、logs/d22.md、evidence/d022-* | 否 | 否 | cargo build --release；按本机 target 打包；全新临时目录解包并执行 --selftest；未复制上游代码。 |

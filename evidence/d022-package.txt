@@ -1,0 +1,3 @@
+release archive: /Users/stark/Desktop/新兴科创产业园 OPC/Agent-Harness/warp-clone/dist/termblock-0.0.1-aarch64-apple-darwin.tar.gz
+sha256: 13227a91e9f05e9e200e22efb19ab7447fdac72ca8133e8d3195d67eabf6b6d5
+local execution: termblock selftest OK
