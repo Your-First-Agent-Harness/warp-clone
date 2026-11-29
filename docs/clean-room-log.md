@@ -18,3 +18,4 @@
 | D017 | 2026-12-03 | Block 与命令历史的字面子串搜索行为目标 | src/search.rs、src/shell.rs、logs/d17.md、evidence/d017-* | 否 | 否 | 结果按 JSONL/session 顺序；大小写敏感；命令历史仅匹配 Command Block；API 与日志搜索一致。 |
 | D021 | 2026-12-04 | 路线图 D21 虚拟滚动与输出上限行为目标 | src/render.rs、src/shell.rs、logs/d21.md、evidence/d021-* | 否 | 否 | 借用 Block 切片避免全量 clone；视口硬上限 256 行；100k Block 确定性测试。 |
 | D022 | 2026-12-05 | 路线图 D22 本地 release 产物与安装边界 | scripts/package-release.sh、docs/release-checklist.md、logs/d22.md、evidence/d022-* | 否 | 否 | cargo build --release；按本机 target 打包；全新临时目录解包并执行 --selftest；未复制上游代码。 |
+| D024 | 2026-11-30 | Warp、Ghostty、WezTerm、Wave、Zed 的公开可观察终端/agent 能力，用于 gap 分诊与 MVP cut scope | docs/gap-review-d024.md、logs/d24.md、evidence/d024-* | 否 | 否 | 仅记录行为目标、能力差距和取舍；冻结 macOS-only、mock-first MVP；未复制代码、内部协议或源码到提示。 |
