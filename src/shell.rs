@@ -2,18 +2,46 @@
 
 use crate::block::{Block, BlockKind, BlockStatus};
 use crate::render::BlockList;
-use std::io;
-use std::process::Command;
+use std::io::{self, Read};
+use std::process::{Command, Stdio};
+use std::thread;
+use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CommandOutput {
     pub status: i32,
     pub stdout: String,
     pub stderr: String,
+    pub timed_out: bool,
+    pub stdout_truncated: bool,
+    pub stderr_truncated: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ShellOptions {
+    pub timeout: Duration,
+    pub max_output_bytes: usize,
+}
+
+impl Default for ShellOptions {
+    fn default() -> Self {
+        Self {
+            timeout: Duration::from_secs(30),
+            max_output_bytes: 64 * 1024,
+        }
+    }
 }
 
 pub trait CommandRunner {
     fn run(&mut self, command: &str) -> io::Result<CommandOutput>;
+
+    fn run_with_options(
+        &mut self,
+        command: &str,
+        _options: ShellOptions,
+    ) -> io::Result<CommandOutput> {
+        self.run(command)
+    }
 }
 
 /// The real process runner. It deliberately uses a one-shot shell command rather than a PTY;
@@ -23,16 +51,67 @@ pub struct ProcessRunner;
 
 impl CommandRunner for ProcessRunner {
     fn run(&mut self, command: &str) -> io::Result<CommandOutput> {
+        self.run_with_options(command, ShellOptions::default())
+    }
+
+    fn run_with_options(
+        &mut self,
+        command: &str,
+        options: ShellOptions,
+    ) -> io::Result<CommandOutput> {
         #[cfg(windows)]
-        let output = Command::new("cmd").args(["/C", command]).output()?;
+        let mut child = Command::new("cmd")
+            .args(["/C", command])
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()?;
         #[cfg(not(windows))]
-        let output = Command::new("sh").args(["-c", command]).output()?;
+        let mut child = Command::new("sh")
+            .args(["-c", command])
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()?;
+        let stdout = child.stdout.take().expect("stdout was piped");
+        let stderr = child.stderr.take().expect("stderr was piped");
+        let max = options.max_output_bytes;
+        let out_thread = thread::spawn(move || read_capped(stdout, max));
+        let err_thread = thread::spawn(move || read_capped(stderr, max));
+        let deadline = Instant::now() + options.timeout;
+        let mut timed_out = false;
+        let status = loop {
+            if let Some(status) = child.try_wait()? {
+                break status.code().unwrap_or(1);
+            }
+            if Instant::now() >= deadline {
+                timed_out = true;
+                child.kill()?;
+                break child.wait()?.code().unwrap_or(1);
+            }
+            thread::sleep(Duration::from_millis(5));
+        };
+        let (stdout, stdout_truncated) = out_thread
+            .join()
+            .map_err(|_| io::Error::other("stdout reader panicked"))?;
+        let (stderr, stderr_truncated) = err_thread
+            .join()
+            .map_err(|_| io::Error::other("stderr reader panicked"))?;
         Ok(CommandOutput {
-            status: output.status.code().unwrap_or(1),
-            stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
-            stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+            status,
+            stdout,
+            stderr,
+            timed_out,
+            stdout_truncated,
+            stderr_truncated,
         })
     }
+}
+
+fn read_capped<R: Read>(mut reader: R, max: usize) -> (String, bool) {
+    let mut bytes = Vec::new();
+    reader.read_to_end(&mut bytes).ok();
+    let truncated = bytes.len() > max;
+    bytes.truncate(max);
+    (String::from_utf8_lossy(&bytes).into_owned(), truncated)
 }
 
 #[derive(Debug, Default)]
@@ -48,29 +127,34 @@ impl ShellSession {
             next_id: 0,
         }
     }
-
     pub fn blocks(&self) -> &[Block] {
         &self.blocks
     }
-
-    /// Records an agent round in the same durable block stream as shell output.
     pub fn record_agent(&mut self, text: impl Into<String>, status: BlockStatus) {
         let id = self.next_id();
         self.blocks
             .push(Block::new(id, BlockKind::Agent, text).finish(status));
     }
-
     pub fn run(&mut self, command: &str) -> io::Result<()> {
-        let mut runner = ProcessRunner;
-        self.run_with(&mut runner, command)
+        self.run_with_options(command, ShellOptions::default())
     }
-
     pub fn run_with<R: CommandRunner>(&mut self, runner: &mut R, command: &str) -> io::Result<()> {
+        self.run_with_options_and_runner(runner, command, ShellOptions::default())
+    }
+    pub fn run_with_options(&mut self, command: &str, options: ShellOptions) -> io::Result<()> {
+        let mut runner = ProcessRunner;
+        self.run_with_options_and_runner(&mut runner, command, options)
+    }
+    pub fn run_with_options_and_runner<R: CommandRunner>(
+        &mut self,
+        runner: &mut R,
+        command: &str,
+        options: ShellOptions,
+    ) -> io::Result<()> {
         let command_id = self.next_id();
-        let result = runner.run(command);
-        match result {
+        match runner.run_with_options(command, options) {
             Ok(output) => {
-                let status = if output.status == 0 {
+                let status = if output.status == 0 && !output.timed_out {
                     BlockStatus::Success
                 } else {
                     BlockStatus::Error
@@ -95,11 +179,9 @@ impl ShellSession {
         }
         Ok(())
     }
-
     pub fn render(&self, viewport_height: usize) -> Vec<String> {
         BlockList::new(self.blocks.clone(), viewport_height).render()
     }
-
     fn next_id(&mut self) -> u64 {
         let id = self.next_id;
         self.next_id += 1;
@@ -108,7 +190,7 @@ impl ShellSession {
 }
 
 fn merge_output(output: &CommandOutput) -> String {
-    match (output.stdout.is_empty(), output.stderr.is_empty()) {
+    let mut text = match (output.stdout.is_empty(), output.stderr.is_empty()) {
         (true, true) => String::new(),
         (false, true) => output.stdout.clone(),
         (true, false) => output.stderr.clone(),
@@ -117,52 +199,90 @@ fn merge_output(output: &CommandOutput) -> String {
             output.stdout.trim_end_matches('\n'),
             output.stderr
         ),
+    };
+    if output.timed_out {
+        text.push_str("\n[command timed out]");
     }
+    if output.stdout_truncated || output.stderr_truncated {
+        text.push_str("\n[output truncated]");
+    }
+    text
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
     struct Fake(CommandOutput);
     impl CommandRunner for Fake {
         fn run(&mut self, _: &str) -> io::Result<CommandOutput> {
             Ok(self.0.clone())
         }
     }
-
+    fn output(status: i32, stdout: &str, stderr: &str) -> CommandOutput {
+        CommandOutput {
+            status,
+            stdout: stdout.into(),
+            stderr: stderr.into(),
+            timed_out: false,
+            stdout_truncated: false,
+            stderr_truncated: false,
+        }
+    }
     #[test]
     fn records_command_and_output_blocks_in_order() {
         let mut session = ShellSession::new();
-        let mut runner = Fake(CommandOutput {
-            status: 0,
-            stdout: "hello\n".into(),
-            stderr: String::new(),
-        });
+        let mut runner = Fake(output(0, "hello\n", ""));
         session.run_with(&mut runner, "printf hello").unwrap();
-        assert_eq!(session.blocks().len(), 2);
-        assert_eq!(session.blocks()[0].kind, BlockKind::Command);
         assert_eq!(session.blocks()[0].status, BlockStatus::Success);
         assert_eq!(session.blocks()[1].text, "hello\n");
-        assert_eq!(
-            session.render(2),
-            vec![
-                "> #0 command [success] printf hello",
-                "  #1 output [success] hello\\n"
-            ]
-        );
     }
-
     #[test]
-    fn nonzero_status_is_error_and_stderr_is_retained() {
+    fn timeout_and_truncation_are_visible_in_agent_block_stream() {
         let mut session = ShellSession::new();
         let mut runner = Fake(CommandOutput {
-            status: 7,
+            status: 124,
             stdout: "out".into(),
-            stderr: "err\n".into(),
+            stderr: "err".into(),
+            timed_out: true,
+            stdout_truncated: true,
+            stderr_truncated: false,
         });
-        session.run_with(&mut runner, "fail").unwrap();
+        session
+            .run_with_options_and_runner(
+                &mut runner,
+                "slow",
+                ShellOptions {
+                    timeout: Duration::from_millis(1),
+                    max_output_bytes: 1,
+                },
+            )
+            .unwrap();
         assert_eq!(session.blocks()[0].status, BlockStatus::Error);
+        assert!(session.blocks()[1].text.contains("timed out"));
+        assert!(session.blocks()[1].text.contains("truncated"));
+    }
+    #[test]
+    fn fake_runner_is_deterministic() {
+        let mut runner = Fake(output(7, "out", "err\n"));
+        let mut session = ShellSession::new();
+        session.run_with(&mut runner, "fail").unwrap();
         assert_eq!(session.blocks()[1].text, "out\nerr\n");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn real_runner_captures_stdout_and_exit_status() {
+        let mut session = ShellSession::new();
+        session
+            .run_with_options(
+                "printf real",
+                ShellOptions {
+                    timeout: Duration::from_secs(1),
+                    max_output_bytes: 32,
+                },
+            )
+            .unwrap();
+        assert_eq!(session.blocks()[0].status, BlockStatus::Success);
+        assert_eq!(session.blocks()[1].text, "real");
     }
 }

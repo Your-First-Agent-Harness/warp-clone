@@ -12,3 +12,4 @@
 | D004 | 2026-12-01 | 本仓库 shell integration 研究笔记与公开 OSC 133 行为定义 | src/shell_integration.rs、OSC 133 fixture 测试 | 否 | 否 | 流式 OSC 133 A/B/C/D 解析与保守行启发式回退 |
 | B0 | 2026-11-28 | 仅仓库树、LICENSE 与 README | ADR-000、docs/research/00-overview.md | 否 | 否 | D0 许可核验,确认 AGPL-3.0 + warpui MIT 双许可 |
 | B9 | 2026-11-29 | Ask/Plan/Agent 审批行为笔记 | src/approval.rs、logs/d10.md | 否 | 否 | y/e/n fail-closed 状态机独立设计 |
+| D012 | 2026-11-30 | shell 工具行为目标：超时、输出捕获/截断、退出码与 Agent Block 集成 | src/shell.rs、src/agent.rs、evidence/d012-* | 否 | 否 | 注入式 fake runner 与 Unix real runner；命令和结果统一进入 Block 流；离线验收 |

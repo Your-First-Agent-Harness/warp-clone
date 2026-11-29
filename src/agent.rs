@@ -112,6 +112,9 @@ mod tests {
                 status: 0,
                 stdout: format!("ran:{command}"),
                 stderr: String::new(),
+                timed_out: false,
+                stdout_truncated: false,
+                stderr_truncated: false,
             })
         }
     }
