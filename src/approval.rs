@@ -1,4 +1,6 @@
-//! Deterministic Ask-mode approval state machine.
+//! Deterministic approval state machines for Ask and Plan modes.
+
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ApprovalState {
@@ -18,6 +20,84 @@ pub struct Approval {
 pub enum ApprovalError {
     InvalidResponse,
     TerminalState,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ApprovalPolicy {
+    Ask,
+    Plan,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlanStep {
+    pub id: usize,
+    pub command: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Plan {
+    pub steps: Vec<PlanStep>,
+    approved: bool,
+}
+
+impl Plan {
+    pub fn new(commands: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        Self {
+            steps: commands
+                .into_iter()
+                .enumerate()
+                .map(|(id, command)| PlanStep {
+                    id,
+                    command: command.into(),
+                })
+                .collect(),
+            approved: false,
+        }
+    }
+
+    pub fn approve(&mut self) {
+        self.approved = true;
+    }
+
+    pub fn is_approved(&self) -> bool {
+        self.approved
+    }
+
+    /// Stable, human-readable plan output; no timestamps or process data are included.
+    pub fn render(&self) -> Vec<String> {
+        self.steps
+            .iter()
+            .map(|step| format!("{}: {}", step.id, step.command))
+            .collect()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LedgerEntry {
+    pub step_id: usize,
+    pub command: String,
+    pub decision: String,
+    pub evidence: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ApprovalLedger {
+    entries: Vec<LedgerEntry>,
+}
+
+impl ApprovalLedger {
+    pub fn entries(&self) -> &[LedgerEntry] {
+        &self.entries
+    }
+
+    pub fn record(&mut self, step: &PlanStep, decision: &str, evidence: &str) {
+        self.entries.push(LedgerEntry {
+            step_id: step.id,
+            command: step.command.clone(),
+            decision: decision.into(),
+            evidence: evidence.into(),
+        });
+    }
 }
 
 impl Approval {
@@ -74,6 +154,15 @@ mod tests {
         approval.respond('y', None).unwrap();
         assert!(approval.can_execute());
     }
+    #[test]
+    fn plan_numbers_steps_and_requires_explicit_gate() {
+        let mut plan = Plan::new(["one", "two"]);
+        assert_eq!(plan.render(), vec!["0: one", "1: two"]);
+        assert!(!plan.is_approved());
+        plan.approve();
+        assert!(plan.is_approved());
+    }
+
     #[test]
     fn deny_and_invalid_are_fail_closed() {
         let mut approval = Approval::propose("danger");
